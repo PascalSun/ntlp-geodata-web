@@ -202,6 +202,10 @@ export function mustReverify(): boolean {
 export function isVerified(): boolean {
   const a = getAuth();
   if (!a?.token) return false;
+  // The platform's sign-in (sso.ts): the tokens are opaque, not JWTs, so there is no claim to read; the account's
+  // own word (/me `verified`, stored at sign-in) is the answer. Without this every such session read as unverified,
+  // and the assistant kept asking an already signed-in reader to open a sign-in link.
+  if (a.kind === "oauth") return a.verified !== false;
   try {
     const claims = JSON.parse(atob(a.token.split(".")[1] ?? "")) as { ver?: number };
     return typeof claims.ver === "number";
