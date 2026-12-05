@@ -13,7 +13,8 @@ export type PlatformClientConfig = {
   supportEmail: string;
   /** The app's name, as the sign-in dialog says it ("MineTrace is in beta") */
   appName: string;
-  /** Called on sign-in events ("sign_in", "email_verified", "password_changed", "feedback_sent"), for analytics */
+  /** Called on sign-in events, for analytics: "sign_in"; "email_verified" (every code or link sign-in); "sign_up"
+   *  (that sign-in made the account); "password_changed"; "feedback_sent" */
   onEvent?: (event: string, props?: Record<string, unknown>) => void;
 };
 

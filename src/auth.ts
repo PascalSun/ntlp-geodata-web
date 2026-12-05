@@ -157,6 +157,8 @@ export async function verifyWithLink(token: string): Promise<{ auth: Auth; newPa
   const auth: Auth = { userId: data.userId, email: data.email, token: data.token, refresh: data.refresh, verified: true };
   setAuth(auth);
   track("email_verified", { method: "link" });
+  // the platform sends a password back only when this verification created the account: a sign-up
+  if (data.newPassword) track("sign_up", { method: "link" });
   return { auth, newPassword: data.newPassword ?? null };
 }
 
@@ -240,11 +242,12 @@ export async function verifyEmailCode(email: string, code: string): Promise<Auth
     const err = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(err.error === "invalid_code" ? "That code is wrong or has expired." : "Verification failed. Please try again.");
   }
-  const data = (await res.json()) as Auth;
+  const data = (await res.json()) as Auth & { newPassword?: string | null };
   const auth: Auth = { userId: data.userId, email: data.email, token: data.token, refresh: data.refresh, verified: true };
   setAuth(auth);
   track("sign_in");
   track("email_verified");
+  if (data.newPassword) track("sign_up", { method: "code" });   // first verification: the account was just made
   return auth;
 }
 
